@@ -1,0 +1,152 @@
+import { Component, inject, input, signal, OnInit } from '@angular/core';
+import { RouterLink,Router } from '@angular/router';
+import { BeneficiaryService } from '../../Core/Services/beneficiary';
+import {PublicBeneficiaryDetails,BeneficiaryStaffDetails,BeneficiaryHistory} from '../../Models/beneficiary';
+import { Jod } from '../../Shared/Pipes/jod';
+import { NotFound } from '../not-found/not-found';
+import { Reveal } from '../../Shared/Directive/reveal';
+import { DatePipe } from '@angular/common';
+import { environment } from '../../../environments/environment';
+import { BeneficiaryStatus } from '../../Models/beneficiary-enums';
+@Component({
+  selector: 'app-child-details',
+  standalone: true,
+  imports: [RouterLink, Jod, NotFound, Reveal,DatePipe],
+  templateUrl: './child-details.html',
+  styleUrl: './child-details.css',
+})
+export class ChildDetails implements OnInit {
+//
+  private readonly router = inject(Router);
+
+protected get isManagementPage(): boolean {
+  return this.router.url.startsWith('/admin/') ||
+         this.router.url.startsWith('/staff/');
+}
+  readonly id = input.required<string>();
+
+  private readonly beneficiaryService = inject(BeneficiaryService);
+
+  protected readonly child = signal<
+    PublicBeneficiaryDetails | BeneficiaryStaffDetails | null
+  >(null);
+// history
+  protected readonly history =signal<BeneficiaryHistory| null>(null);
+  protected readonly isHistoryLoading = signal(false);
+  protected readonly historyError = signal(false);
+
+  protected readonly isLoading = signal(true);
+  protected readonly hasError = signal(false);
+
+  // change status
+  protected readonly isStatusUpdating = signal(false);
+  protected readonly statusUpdateError = signal(false);
+  protected readonly statusUpdateSuccess = signal(false);
+
+  //img
+    protected readonly apiBaseUrl = environment.apiUrl.replace('/api', '');
+
+  ngOnInit(): void {
+    const beneficiaryId = Number(this.id());
+
+    this.beneficiaryService.getDetails(beneficiaryId).subscribe({
+      next: (data) => {
+        this.child.set(data);
+        this.isLoading.set(false);
+
+        if (this.isStaffProfile(data)) {
+    this.loadHistory(beneficiaryId);
+  }
+      },
+      error: (err) => {
+        console.error('Error loading beneficiary details:', err);
+        this.hasError.set(true);
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  // firstname fullname
+  protected getDisplayName(
+  profile: PublicBeneficiaryDetails | BeneficiaryStaffDetails
+): string {
+  return 'fullName' in profile ? profile.fullName : profile.firstName;
+}
+
+protected isStaffProfile(
+  profile: PublicBeneficiaryDetails | BeneficiaryStaffDetails
+): profile is BeneficiaryStaffDetails {
+  return 'status' in profile;
+}
+
+//change status
+protected getNextStatus(
+  status: BeneficiaryStatus
+): BeneficiaryStatus | null {
+  if (status === BeneficiaryStatus.Waiting) {
+    return BeneficiaryStatus.Inactive;
+  }
+
+  if (status === BeneficiaryStatus.Inactive) {
+    return BeneficiaryStatus.Waiting;
+  }
+
+  return null;
+}
+
+protected updateStatus(): void {
+  const current = this.child();
+
+  if (!current || !this.isStaffProfile(current)) {
+    return;
+  }
+
+  const nextStatus = this.getNextStatus(current.status);
+
+  if (nextStatus === null) {
+    return;
+  }
+
+  this.isStatusUpdating.set(true);
+  this.statusUpdateError.set(false);
+  this.statusUpdateSuccess.set(false);
+
+  this.beneficiaryService
+    .updateStatus(Number(this.id()), { status: nextStatus })
+    .subscribe({
+      next: () => {
+        this.child.update(profile =>
+          profile && this.isStaffProfile(profile)
+            ? { ...profile, status: nextStatus }
+            : profile
+        );
+
+            this.isStatusUpdating.set(false);
+            this.statusUpdateSuccess.set(true);
+      },
+      error: (err) => {
+        console.error('Error updating beneficiary status:', err);
+        this.isStatusUpdating.set(false);
+        this.statusUpdateError.set(true);
+     },
+    });
+}
+
+// history load
+private loadHistory(id: number): void {
+  this.isHistoryLoading.set(true);
+  this.historyError.set(false);
+
+  this.beneficiaryService.getHistory(id).subscribe({
+    next: (data) => {
+      this.history.set(data);
+      this.isHistoryLoading.set(false);
+    },
+    error: (err) => {
+      console.error('Error loading beneficiary history:', err);
+      this.historyError.set(true);
+      this.isHistoryLoading.set(false);
+    },
+  });
+}
+}

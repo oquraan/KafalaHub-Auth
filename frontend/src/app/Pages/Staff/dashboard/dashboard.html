@@ -1,0 +1,58 @@
+<header class="dashboard-heading">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Sponsorships and donations</p>
+  </div>
+  <div class="d-flex align-items-center gap-3 flex-wrap">
+    <span class="period"
+      ><i class="bi bi-calendar3" aria-hidden="true"></i>{{ reportingMonth }}</span
+    >
+    <a class="reports" routerLink="../donations-reports">
+      <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Donation report
+    </a>
+  </div>
+</header>
+
+<section aria-label="Key metrics" [attr.aria-busy]="stats.isLoading()">
+  @if (stats.error(); as error) {
+    <div role="alert" class="dashboard-state">
+      {{ errorMessage(error) }}
+      <button class="btn btn-outline-success btn-sm" (click)="stats.reload()">Retry</button>
+    </div>
+  } @else if (stats.hasValue()) {
+    @let data = stats.value();
+    <div class="metrics">
+      <app-stat-card
+        label="Active sponsorships"
+        icon="person-heart"
+        [value]="data.activeSponsorships"
+      />
+      <app-stat-card
+        label="Children waiting"
+        icon="people"
+        color="orange"
+        [value]="data.childrenWaiting"
+      />
+      <app-stat-card
+        label="Donations this month"
+        icon="wallet2"
+        color="blue"
+        [value]="data.donationsThisMonth"
+        unit="JOD"
+      />
+      <app-stat-card
+        label="Collection rate"
+        icon="graph-up-arrow"
+        color="violet"
+        [value]="data.collectionRate"
+        unit="%"
+      />
+    </div>
+  } @else {
+    <p role="status" class="dashboard-state">Loading dashboard…</p>
+  }
+</section>
+<div class="charts">
+  <app-donation-chart kind="monthly" />
+  <app-donation-chart kind="categories" />
+</div>

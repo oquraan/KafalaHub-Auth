@@ -1,0 +1,66 @@
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-700.css';
+@import '@fontsource/poppins/latin-800.css';
+@import '@fontsource-variable/nunito-sans/index.css';
+@import './styles/hopewell.css';
+@import './styles/reveal.css';
+
+:root {
+  --font-display: 'Poppins', sans-serif;
+  --font-body: 'Nunito Sans Variable', sans-serif;
+  --bs-body-font-family: var(--font-body);
+}
+body {
+  margin: 0;
+}
+main {
+  outline: none;
+}
+:focus-visible {
+  outline: 3px solid #1975bf;
+  outline-offset: 4px;
+}
+html {
+  scroll-padding-top: 88px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Title at the top of every admin page */
+.page-title {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.btn-brand {
+  padding: 0.6rem 1.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: #16a34a;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-brand:hover {
+  background: #0f7a37;
+  color: #fff;
+}
+
+.btn-brand:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgb(22 163 74 / 0.35);
+}
+
+.btn-brand:disabled {
+  background: #86d4a3;
+  color: #fff;
+}

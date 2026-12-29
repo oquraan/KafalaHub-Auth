@@ -1,0 +1,243 @@
+
+@if (isLoading()) {
+  <div class="container inner-page text-center py-5">
+    <p>Loading beneficiary details...</p>
+  </div>
+} @else if (hasError()) {
+  <app-not-found />
+} @else if (child(); as profile) {
+  <section class="container inner-page">
+    <a class="fw-bold" routerLink="/children">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i> All children
+    </a>
+
+    <div class="row align-items-center gy-4 gx-lg-5 mt-2">
+      <div class="col-lg-6" appReveal="zoom-in">
+        @if (profile.photoUrl; as photo) {
+          <img
+            [src]="apiBaseUrl + photo"
+            alt="Beneficiary photo"
+            class="img-fluid rounded-3"
+            style="width: 100%; height: 400px; object-fit: cover;"
+          />
+        }
+      </div>
+
+      <div class="col-lg-6" appReveal revealDelay="120">
+        <div class="profile-header">
+          <span class="eyebrow">Beneficiary Profile</span>
+
+          @if (isStaffProfile(profile) && isManagementPage) {
+            <a
+              class="edit-icon"
+              [routerLink]="['edit']"
+              aria-label="Edit beneficiary"
+              title="Edit Beneficiary"
+            >
+              <i class="bi bi-pencil-square"></i>
+            </a>
+          }
+        </div>
+
+        <h1 class="section-title mt-3">
+          {{ getDisplayName(profile) }}, {{ profile.age }}
+        </h1>
+
+        @if (isStaffProfile(profile) && isManagementPage) {
+  <div class="beneficiary-meta mt-3">
+    <span class="meta-item">
+      <i class="bi bi-geo-alt" aria-hidden="true"></i>
+      {{ profile.city }}
+    </span>
+
+    <span class="meta-divider">·</span>
+
+    <div class="meta-item">
+      <span>Status</span>
+
+      <span class="badge status-badge">
+        {{ profile.status }}
+      </span>
+
+      @if (getNextStatus(profile.status) !== null) {
+        <button
+          type="button"
+          class="status-action"
+          (click)="updateStatus()"
+          [disabled]="isStatusUpdating()"
+          title="Change beneficiary status"
+          aria-label="Change beneficiary status"
+        >
+          @if (isStatusUpdating()) {
+            <span class="spinner-border spinner-border-sm"></span>
+          } @else {
+            <i class="bi bi-arrow-repeat"></i>
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (statusUpdateSuccess()) {
+    <p class="text-success small mt-2 mb-0">
+      <i class="bi bi-check-circle me-1"></i>
+      Beneficiary status updated successfully.
+    </p>
+  }
+
+  @if (statusUpdateError()) {
+    <p class="text-danger small mt-2 mb-0">
+      <i class="bi bi-exclamation-circle me-1"></i>
+      Failed to update status. Please try again.
+    </p>
+  }
+} @else {
+  <span class="text-secondary">
+    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+    {{ profile.city }}
+  </span>
+}
+
+        <p class="section-sub mt-3">{{ profile.story }}</p>
+
+        <div class="mb-3">
+          <h2 class="h5 mb-2">Monthly Needs</h2>
+
+          <ul class="d-flex flex-wrap gap-2 list-unstyled mb-0">
+            @for (need of profile.needs; track need.id) {
+              <li>{{ need.name }}</li>
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="h5 mb-2">Monthly Amount</h2>
+
+          <p class="fs-5 mb-0">
+            <strong>{{ profile.monthlyNeed | jod }}</strong> per month
+          </p>
+        </div>
+
+        @if (!isStaffProfile(profile)) {
+          <a class="btn-hw-primary" routerLink="/login">
+            Log in to sponsor
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (isStaffProfile(profile)) {
+    <section class="container inner-page pt-0">
+      <div class="mb-4">
+        <span class="eyebrow">Records</span>
+        <h2 class="section-title mt-2">Sponsorship History</h2>
+        <p class="section-sub">
+          View the sponsorship records associated with this beneficiary.
+        </p>
+      </div>
+
+      @if (isHistoryLoading()) {
+        <p class="text-center py-4">Loading sponsorship history...</p>
+      } @else if (historyError()) {
+        <p class="text-danger">
+          Unable to load sponsorship history. Please try again later.
+        </p>
+      } @else if (history(); as records) {
+        @if (records.sponsorships.length === 0) {
+          <p class="text-secondary">
+            No sponsorship records available for this beneficiary.
+          </p>
+        } @else {
+          <div class="row g-3">
+            @for (sponsorship of records.sponsorships; track sponsorship.id) {
+              <div class="col-12">
+                <div class="card border-0 shadow-sm p-4">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h3 class="h5 mb-0">
+                      Sponsorship #{{ sponsorship.id }}
+                    </h3>
+                    <span class="badge bg-secondary">
+                      {{ sponsorship.status }}
+                    </span>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-md-4">
+                      <small class="text-secondary">Sponsor ID</small>
+                      <p class="fw-semibold mb-0">
+                        {{ sponsorship.sponsorId }}
+                      </p>
+                    </div>
+
+                    <div class="col-md-4">
+                      <small class="text-secondary">Monthly Amount</small>
+                      <p class="fw-semibold mb-0">
+                        {{ sponsorship.monthlyAmount | jod }}
+                      </p>
+                    </div>
+
+                    <div class="col-md-4">
+                      <small class="text-secondary">Requested At</small>
+                      <p class="fw-semibold mb-0">
+                        {{ sponsorship.requestedAt | date: 'mediumDate' }}
+                      </p>
+                    </div>
+
+                    @if (sponsorship.decisionAt) {
+                      <div class="col-md-4">
+                        <small class="text-secondary">Decision At</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.decisionAt | date: 'mediumDate' }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (sponsorship.decisionReason) {
+                      <div class="col-md-8">
+                        <small class="text-secondary">Decision Reason</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.decisionReason }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (sponsorship.startDate) {
+                      <div class="col-md-4">
+                        <small class="text-secondary">Start Date</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.startDate | date: 'mediumDate' }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (sponsorship.nextDueDate) {
+                      <div class="col-md-4">
+                        <small class="text-secondary">Next Due Date</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.nextDueDate | date: 'mediumDate' }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (sponsorship.endDate) {
+                      <div class="col-md-4">
+                        <small class="text-secondary">End Date</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.endDate | date: 'mediumDate' }}
+                        </p>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      }
+    </section>
+  }
+} @else {
+  <app-not-found />
+}
