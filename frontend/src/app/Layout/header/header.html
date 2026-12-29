@@ -1,135 +1,63 @@
-<nav
-  class="navbar navbar-expand-lg navbar-hw"
-  aria-label="Main"
-  [class.scrolled]="scrolled() || menuOpen()"
-  (appDismissOutside)="close()"
-  (keydown.escape)="onEscape(toggle, more)"
->
+<nav class="navbar navbar-expand-lg navbar-hw" aria-label="Main" [class.scrolled]="scrolled() || menuOpen()"
+  (appDismissOutside)="close()" (keydown.escape)="onEscape(toggle, more)">
   <div class="container">
     <app-brand (click)="close()" />
-    <button
-      #toggle
-      class="navbar-toggler"
-      type="button"
-      aria-controls="navMenu"
-      [attr.aria-expanded]="menuOpen()"
-      aria-label="Toggle navigation"
-      (click)="menuOpen() ? close() : menuOpen.set(true)"
-    >
-      <i
-        class="bi"
-        [class.bi-list]="!menuOpen()"
-        [class.bi-x-lg]="menuOpen()"
-        aria-hidden="true"
-      ></i>
+    <button #toggle class="navbar-toggler" type="button" aria-controls="navMenu" [attr.aria-expanded]="menuOpen()"
+      aria-label="Toggle navigation" (click)="menuOpen() ? close() : menuOpen.set(true)">
+      <i class="bi" [class.bi-list]="!menuOpen()" [class.bi-x-lg]="menuOpen()" aria-hidden="true"></i>
     </button>
     <div class="collapse navbar-collapse" id="navMenu" [class.show]="menuOpen()">
       <ul class="navbar-nav nav-hw mx-auto">
         <li>
-          <a
-            class="nav-link"
-            routerLink="/"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="sectionMatch"
-            ariaCurrentWhenActive="page"
-            (click)="close()"
-            >Home</a
-          >
+          <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="sectionMatch"
+            ariaCurrentWhenActive="page" (click)="close()">Home</a>
         </li>
         <li>
-          <a
-            class="nav-link"
-            routerLink="/"
-            fragment="about"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="sectionMatch"
-            (click)="close()"
-            >About</a
-          >
+          <a class="nav-link" routerLink="/" fragment="about" routerLinkActive="active"
+            [routerLinkActiveOptions]="sectionMatch" (click)="close()">About</a>
         </li>
         <li>
-          <a
-            class="nav-link"
-            routerLink="/children"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            (click)="close()"
-            >Sponsor a child</a
-          >
+          <a class="nav-link" routerLink="/children" routerLinkActive="active" ariaCurrentWhenActive="page"
+            (click)="close()">Sponsor a child</a>
         </li>
         <li>
-          <a
-            class="nav-link"
-            routerLink="/donate"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            (click)="close()"
-            >Donate</a
-          >
+          <a class="nav-link" routerLink="/donate" routerLinkActive="active" ariaCurrentWhenActive="page"
+            (click)="close()">Donate</a>
         </li>
         <li>
-          <a
-            class="nav-link"
-            routerLink="/"
-            fragment="testimonials"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="sectionMatch"
-            (click)="close()"
-            >Testimonials</a
-          >
+          <a class="nav-link" routerLink="/" fragment="testimonials" routerLinkActive="active"
+            [routerLinkActiveOptions]="sectionMatch" (click)="close()">Testimonials</a>
         </li>
         <li>
-          <a
-            class="nav-link"
-            routerLink="/"
-            fragment="how-it-works"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="sectionMatch"
-            (click)="close()"
-            >How it works</a
-          >
+          <a class="nav-link" routerLink="/" fragment="how-it-works" routerLinkActive="active"
+            [routerLinkActiveOptions]="sectionMatch" (click)="close()">How it works</a>
         </li>
         <li class="dropdown" (appDismissOutside)="moreOpen.set(false)">
-          <button
-            #more
-            class="nav-link"
-            type="button"
-            aria-controls="moreMenu"
-            [attr.aria-expanded]="moreOpen()"
-            (click)="moreOpen.set(!moreOpen())"
-          >
+          <button #more class="nav-link" type="button" aria-controls="moreMenu" [attr.aria-expanded]="moreOpen()"
+            (click)="moreOpen.set(!moreOpen())">
             Explore <i class="bi bi-chevron-down" aria-hidden="true"></i>
           </button>
           <ul id="moreMenu" class="dropdown-menu border-0 shadow-sm" [class.show]="moreOpen()">
             <li>
-              <a class="dropdown-item" routerLink="/" fragment="causes" (click)="close()"
-                >Ways to give</a
-              >
+              <a class="dropdown-item" routerLink="/" fragment="causes" (click)="close()">Ways to give</a>
             </li>
             <li>
-              <a class="dropdown-item" routerLink="/" fragment="faq" (click)="close()"
-                >Common questions</a
-              >
+              <a class="dropdown-item" routerLink="/" fragment="faq" (click)="close()">Common questions</a>
             </li>
           </ul>
         </li>
       </ul>
       <div class="d-flex align-items-center gap-3 gap-xl-4">
-        @if (auth.session(); as session) {
-          <button type="button" class="login" (click)="logout()">Log out</button>
-          <a
-            class="account"
-            [routerLink]="homeRouteFor(session.role)"
-            [attr.title]="session.email"
-            (click)="close()"
-          >
-            <app-user-badge [name]="displayName()" [subtitle]="roleLabelOf(session.role)" />
-          </a>
+        @if (auth.currentSession(); as session) {
+        <button type="button" class="login" (click)="logout()">Log out</button>
+        <a class="account" [routerLink]="homeRouteFor(session.role)" [attr.title]="auth.email()" (click)="close()">
+          <app-user-badge [name]="displayName()" [subtitle]="roleLabelOf(session.role)" />
+        </a>
         } @else {
-          <a class="login" routerLink="/login" (click)="close()">Log in</a>
-          <a class="btn-hw-primary" routerLink="/register" (click)="close()"
-            >Register <i class="bi bi-arrow-right" aria-hidden="true"></i
-          ></a>
+        <a class="login" routerLink="/login" (click)="close()">Log in</a>
+        <a class="btn-hw-primary" routerLink="/register" (click)="close()">
+          Register <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
         }
       </div>
     </div>

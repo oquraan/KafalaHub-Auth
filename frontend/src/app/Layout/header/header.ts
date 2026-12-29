@@ -1,6 +1,6 @@
 import { Component, computed, DOCUMENT, inject, signal } from '@angular/core';
 import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { Auth } from '../../Core/Services/auth';
+import { Auth } from '../../Core/Services/Auth/auth';
 import { Profile } from '../../Core/Services/profile';
 import { homeRouteFor } from '../../Core/Utils/home-route';
 import { roleLabelOf } from '../../Core/Utils/role-label';
@@ -34,7 +34,7 @@ export class Header {
   };
   /** The full name once the profile is loaded, and the email until then. */
   protected readonly displayName = computed(
-    () => this.profile.current()?.fullName ?? this.auth.session()?.email ?? '',
+    () => this.profile.current()?.fullName ?? this.auth.email(),
   );
 
   protected onScroll() {
