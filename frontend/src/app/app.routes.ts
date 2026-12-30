@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './Core/Guards/auth-guard';
-import { guestGuard } from './Core/Guards/guest-guard';
 
 const dashboardLayout = () =>
   import('./Layout/dashboard-layout/dashboard-layout').then((m) => m.DashboardLayout);
@@ -28,8 +27,8 @@ export const routes: Routes = [
   {
     path: 'register',
     title: 'Create account | KafalaHub',
-    canActivate: [guestGuard],
-    loadComponent: () => import('./Pages/register/register').then((m) => m.Register),
+    // canActivate: [guestGuard],
+    loadComponent: () => import('./Pages/Auth/register/register').then((m) => m.Register),
   },
   {
     path: '',
@@ -62,12 +61,17 @@ export const routes: Routes = [
         path: 'login',
         title: 'Log in | KafalaHub',
         loadComponent: () => import('./Pages/Auth/login/login').then((m) => m.Login),
+      }, {
+        path: 'forgot-password',
+        title: 'Forgot password | KafalaHub',
+        loadComponent: () =>
+          import('./Pages/Auth/forget-password/forget-password').then((m) => m.ForgetPassword),
       },
       {
         path: 'reset-password',
         title: 'Choose a new password | KafalaHub',
         loadComponent: () =>
-          import('./Pages/reset-password/reset-password').then((m) => m.ResetPassword),
+          import('./Pages/Auth/reset-password/reset-password').then((m) => m.ResetPassword),
       },
       {
         path: '**',

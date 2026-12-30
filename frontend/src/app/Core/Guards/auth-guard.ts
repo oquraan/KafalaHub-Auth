@@ -22,6 +22,6 @@ export const authGuard = (...allowedRoles: Role[]): CanActivateFn => {
       return true;
     }
 
-    return router.createUrlTree(['/login']);
+    return router.createUrlTree(['/']);
   };
 }

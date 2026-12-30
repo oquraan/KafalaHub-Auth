@@ -5,6 +5,7 @@ import { jwtDecode } from 'jwt-decode';
 import { tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthResponse, LoginRequest } from '../../../Models/Auth/LoginRequest';
+import { RegisterRequest } from '../../../Models/Auth/RegisterRequest';
 const CLAIMS = {
   role: 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role',
   email: 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress',
@@ -22,9 +23,10 @@ export class Auth {
   currentSession = this.session.asReadonly();
 
 
-
+  forgotPassword(body: { email: string }) {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/forgot-password`, body);
+  }
   login(body: LoginRequest) {
-    console.log("AAAAAAAAAAAAAAAAA")
 
     return this.http.post<AuthResponse>(`${this.baseUrl}/login`, body).pipe(
       tap((res) => {
@@ -34,6 +36,12 @@ export class Auth {
     );
   }
 
+  resetPassword(body: { token: string; newPassword: string }) {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/reset-password`, body);
+  }
+  register(body: RegisterRequest) {
+    return this.http.post(`${this.baseUrl}/register`, body);
+  }
   isLoggedIn(): boolean {
     const value = this.session();
 
@@ -47,9 +55,10 @@ export class Auth {
   }
 
   logout() {
-    this.router.navigate(['/login'])
     this.session.set(null);
     localStorage.removeItem('session');
+    this.router.navigate(['/login'])
+
   }
 
 

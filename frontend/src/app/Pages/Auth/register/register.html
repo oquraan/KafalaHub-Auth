@@ -1,0 +1,119 @@
+<div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+  data-sidebar-position="fixed" data-header-position="fixed">
+  <div
+    class="position-relative overflow-hidden text-bg-light min-vh-100 d-flex align-items-center justify-content-center">
+    <div class="d-flex align-items-center justify-content-center w-100">
+      <div class="row justify-content-center w-100">
+        <div class="col-md-8 col-lg-6 col-xxl-3">
+          <div class="card mb-0">
+            <div class="card-body">
+              <div class="text-center py-3">
+                <app-brand />
+              </div>
+              <p class="text-center">Kafala Hub</p>
+
+              @if (serverErrore()) {
+
+              <div class="alert alert-danger ">
+
+                {{serverErrore()}}
+              </div>
+              }
+
+              <form [formGroup]="regesterForm" (ngSubmit)="submit()">
+                <div class="mb-3">
+                  <label for="exampleInputtext1" class="form-label">Full Name</label>
+                  <input type="text" class="form-control" id="exampleInputtext1" aria-describedby="textHelp"
+                    formControlName="fullName">
+
+                  @if (regesterForm.controls.fullName.invalid && regesterForm.controls.fullName.touched) {
+                  @if (regesterForm.controls.fullName.hasError('required')) {
+                  <small class="text-danger d-block">Full Name is required.</small>
+                  }
+                  @if (regesterForm.controls.fullName.hasError('minlength')) {
+                  <small class="text-danger d-block">Full Name must be at least 3 characters.</small>
+                  }
+                  <!-- @if (regesterForm.controls.fullName.hasError('maxlength')) {
+                  <small class="text-danger d-block">Description cannot exceed 1000 characters.</small>
+                  } -->
+                  }
+                </div>
+                <div class="mb-3">
+                  <label for="exampleInputtext1" class="form-label">Phone Number</label>
+                  <input appPhoneNumber type="text" class="form-control" id="exampleInputtext1"
+                    aria-describedby="textHelp" formControlName="phoneNumber">
+
+
+                  @if (regesterForm.controls.phoneNumber.invalid && regesterForm.controls.phoneNumber.touched) {
+                  @if (regesterForm.controls.phoneNumber.hasError('required')) {
+                  <small class="text-danger d-block">Phone Number is required.</small>
+                  }
+                  @if (regesterForm.controls.phoneNumber.hasError('minlength')) {
+                  <small class="text-danger d-block">Phone Number must be at least 10 digits.</small>
+                  }
+                  }
+                </div>
+                <div class="mb-3">
+                  <label for="exampleInputEmail1" class="form-label">Email Address</label>
+                  <input formControlName="email" type="email" class="form-control" id="exampleInputEmail1"
+                    aria-describedby="emailHelp">
+
+                  @if (regesterForm.controls.email.invalid && regesterForm.controls.email.touched)
+                  {
+
+                  @if (regesterForm.controls.email.hasError("required")) {
+                  <small class="text-danger"> Email is required </small>
+                  }
+                  @else if ( regesterForm.controls.email.hasError("email")) {
+                  <small class="text-danger"> Paleas enter the valid format </small>
+
+                  }}
+                </div>
+                <div class="mb-3">
+                  <label for="exampleInputPassword1" class="form-label">Password</label>
+                  <input formControlName="password" type="password" class="form-control" id="exampleInputPassword1">
+
+                  @if (regesterForm.controls.password.invalid && regesterForm.controls.password.touched) {
+
+
+                  @if (regesterForm.controls.password.hasError("required")) {
+                  <small class="text-danger"> Password is required </small>
+                  }
+                  @else if ( regesterForm.controls.password.hasError("minlength")) {
+                  <small class="text-danger"> the length should be at least 8 char </small>
+                  }
+                  }
+                </div>
+                <div class="mb-4">
+                  <label for="confirmPassword" class="form-label">Confirm Password</label>
+                  <input formControlName="confirmPassword" type="password" class="form-control" id="confirmPassword">
+
+                  @if (regesterForm.controls.confirmPassword.touched) {
+                  @if (regesterForm.controls.confirmPassword.hasError("required")) {
+                  <small class="text-danger d-block">Please confirm your password.</small>
+                  }
+                  @else if (regesterForm.hasError("mismatch")) {
+                  <small class="text-danger d-block">Passwords do not match.</small>
+                  }
+                  }
+                </div>
+                <button type="submit" class="btn btn-success w-100 py-8 fs-4 mb-4 rounded-2" [disabled]="loading()">
+                  @if (loading()) {
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Creating account...
+                  } @else {
+                  Sign Up
+                  }
+                </button>
+                <div class="d-flex align-items-center justify-content-center">
+                  <p class="fs-4 mb-0 fw-bold">Already have an Account?</p>
+                  <a class="text-success fw-bold ms-2" routerLink="/login">Sign In</a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

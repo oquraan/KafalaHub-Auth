@@ -13,3 +13,4 @@ export interface AuthResponse {
   role: UserRole;
   refreshToken: string;
 }
+

@@ -49,7 +49,6 @@ export class Header {
   protected logout() {
     this.close();
     this.auth.logout();
-    this.router.navigateByUrl('/');
   }
 
   protected onEscape(toggle: HTMLButtonElement, more: HTMLButtonElement) {
