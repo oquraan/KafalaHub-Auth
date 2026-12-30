@@ -21,20 +21,20 @@ Authentication feature for the **KafalaHub** final project, built end-to-end fro
 
 Configure these keys in `backend/KafalaHub.API/appsettings.Development.json` (git-ignored) or as environment variables — **never commit real values**:
 
-| Setting Key | Environment Variable | Description |
-| --- | --- | --- |
-| `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | PostgreSQL connection string |
-| `Jwt:Key` | `Jwt__Key` | Secret signing key for JWT tokens (min 32 characters) |
-| `Jwt:Issuer` | `Jwt__Issuer` | JWT issuer |
-| `Jwt:Audience` | `Jwt__Audience` | JWT audience |
-| `Jwt:ExpiryMinutes` | `Jwt__ExpiryMinutes` | Access token lifetime in minutes |
-| `Jwt:RefreshTokenDays` | `Jwt__RefreshTokenDays` | Refresh token lifetime in days |
-| `Frontend:BaseUrl` | `Frontend__BaseUrl` | Frontend URL used in reset password emails |
-| `EmailSettings:Host` | `EmailSettings__Host` | SMTP server host |
-| `EmailSettings:Port` | `EmailSettings__Port` | SMTP server port |
-| `EmailSettings:Username` | `EmailSettings__Username` | SMTP username |
-| `EmailSettings:Password` | `EmailSettings__Password` | SMTP password / app password |
-| `EmailSettings:FromEmail` | `EmailSettings__FromEmail` | Sender email address |
+| Setting Key | Description |
+| --- | --- |
+| `ConnectionStrings:DefaultConnection` | PostgreSQL connection string |
+| `Jwt:Key` | Secret signing key for JWT tokens (min 32 characters) |
+| `Jwt:Issuer` | JWT issuer |
+| `Jwt:Audience` | JWT audience |
+| `Jwt:ExpiryMinutes` | Access token lifetime in minutes |
+| `Jwt:RefreshTokenDays` | Refresh token lifetime in days |
+| `Frontend:BaseUrl` | Frontend URL used in reset password emails |
+| `EmailSettings:Host` | SMTP server host |
+| `EmailSettings:Port` | SMTP server port |
+| `EmailSettings:Username` | SMTP username |
+| `EmailSettings:Password` | SMTP password / app password |
+| `EmailSettings:FromEmail` | Sender email address |
 
 ## How to Run Locally
 
